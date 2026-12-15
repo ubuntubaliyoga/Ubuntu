@@ -1,6 +1,12 @@
 # DRAFT: "Leader Partnership" tab and contract
 
-Status: **draft for review. Nothing in the app has been changed yet.**
+Status: **draft v2 for review. Nothing in the app has been changed yet.**
+
+**What kind of agreement this is:** a venue rental, not a retreat package. Ubuntu rents the place to the Retreat Leader.
+- **The participants** pay Ubuntu for their own rooms.
+- **The Retreat Leader** pays only the Shala rental, and only if they take the commission (Option A) or book fewer than 5 rooms.
+
+Changes since v1 are marked *(changed v2)*.
 
 ---
 
@@ -22,6 +28,7 @@ Every point has its own **✎ Edit** button at its top-right corner.
 
 - **Partner (Retreat Leader) details:** full name, company or brand, address, email, phone, and the bank account for commission.
 - **Ubuntu signatory:** a dropdown with **Andréa Drottholm / Tari / Cynthia**.
+  All three use the same title, **Contract Representative**.
   Choosing one fills in the signature name and title, plus the signature image once you upload the PNGs.
   Until then, a blank signature line is shown.
 - **Dates:** the agreement date and the "valid until" date (default: agreement date + 7 days).
@@ -120,16 +127,23 @@ Conditions:
 
 The two benefits cannot be combined.
 
+**Shala rental when Option B does not apply** *(changed v2)*
+If the Retreat Leader chooses Option A, or books fewer than 5 rooms, the Shala is rented at IDR 2,000,000 per day. The Retreat Leader pays this rental directly to Ubuntu.
+
 ### 5. BOOKING AND RESERVATION CONDITIONS
 - All room reservations must be communicated to Ubuntu in advance.
 - Room availability and accommodation rates must be confirmed by Ubuntu.
 - The Retreat Leader must provide an estimated number of participants and required rooms.
-- Any changes to room numbers must be communicated to and approved by Ubuntu.
+- Any changes to room numbers must be communicated to and approved by Ubuntu, no later than 14 days before the retreat start (see Section 8). *(changed v2)*
 - Only participants directly referred by the Retreat Leader qualify for the commission arrangement.
 - The final number of qualifying rooms will be verified by Ubuntu after guest checkout.
 
 ### 6. PAYMENTS & BANK DETAILS  *(new)*
-All accommodation and service payments to Ubuntu must be made to the following account:
+*(changed v2)* Who pays what:
+- **Participants** pay Ubuntu directly for their own accommodation.
+- **The Retreat Leader** pays Ubuntu for the Shala rental, where it applies (see Section 4).
+
+Payments can be made by bank transfer to the account below, or through a payment link sent from Ubuntu's official WhatsApp number (+62 812 3862 0082) or official email (namaste@ubuntubali.com). Payment links or bank details received from any other number or address are not valid. Please confirm them with Ubuntu before paying.
 
 | | |
 |---|---|
@@ -140,7 +154,7 @@ All accommodation and service payments to Ubuntu must be made to the following a
 | BIC / SWIFT | BBBAIDJAXXX |
 | Bank Address | Jalan Subak Sari No. 1, Badung, Bali |
 
-All bank and transfer fees are the responsibility of the paying party. Failure to meet agreed payment deadlines may result in cancellation of the booking without refund.
+All bank, transfer and payment-link fees are the responsibility of the paying party. *(changed v2)* Accommodation must be paid in full by each participant, and Shala rental by the Retreat Leader, no later than **14 days before the retreat start**, unless otherwise agreed in writing. Unpaid rooms may be released after this date.
 
 **Retreat Leader's account for commission payments:**
 Account Holder: [ ] · Bank: [ ] · Account Number / IBAN: [ ] · BIC / SWIFT: [ ]
@@ -158,25 +172,14 @@ If any outstanding payments remain, commission settlement will be postponed unti
 
 Commission will be transferred to the bank account designated by the Retreat Leader in Section 6.
 
-### 8. CANCELLATION, REFUND & RESCHEDULING  *(new)*
-Cancellation refunds are calculated as percentages of the deposit paid, minus bank transfer fees:
+### 8. DATE CHANGES & RESCHEDULING  *(changed v2: the cancellation refund table has been removed)*
+To keep things flexible for the Retreat Leader, there is no cancellation refund table. Instead, bookings can be moved:
 
-| Cancellation period | Refund of deposit (minus bank fees) |
-|---|---|
-| 12+ months prior | 100% |
-| 9–12 months prior | 80% |
-| 6–9 months prior | 60% |
-| 3–6 months prior | 40% |
-| 1–3 months prior | 20% |
-| Less than 1 month prior | No refund (0%) |
-
-Short-notice bookings (made less than 120 days before the retreat start): deposits are non-refundable except in cases of force majeure.
-
-No commission or complimentary Shala benefit is due on cancelled bookings.
-
-**Rescheduling:**
-- One reschedule is permitted within 12 months, subject to availability and a 10% administrative fee.
-- Requests must be made at least 3 months before the retreat start.
+- **Rescheduling the retreat:** the retreat dates can be moved to new dates, subject to availability. The request must be made at least **1 month (30 days) before** the retreat start. A **10% administrative fee** applies to amounts already paid.
+- **Room and participant changes:** the number of rooms or participants can be adjusted until **14 days before** the retreat start, as described in Section 5.
+- **Within 14 days of the retreat start:** bookings are final. Payments are not refundable, except under Force Majeure (Section 15) or cancellation by Ubuntu (Section 16).
+- Payments already made are carried over to the new dates. They are not refunded in cash.
+- No commission or complimentary Shala benefit is due on rooms that are cancelled or not occupied.
 
 ### 9. RESPONSIBILITIES OF THE RETREAT LEADER
 The Retreat Leader agrees to:
@@ -185,6 +188,7 @@ The Retreat Leader agrees to:
 - Provide accurate retreat information to participants.
 - Communicate participant numbers and arrival details in advance.
 - Coordinate the retreat schedule with Ubuntu.
+- Pay the Shala rental where it applies (Section 4). *(changed v2)*
 - Respect Ubuntu's facilities, staff, guests and house policies.
 - Ensure that participants maintain appropriate conduct throughout their stay.
 
@@ -209,9 +213,9 @@ These services will be quoted and agreed upon separately between both parties.
 
 ### 12. INSURANCE, LIABILITY & INDEMNIFICATION  *(new)*
 - All participants must carry adequate travel and health insurance covering yoga, wellness activities and medical evacuation.
-- The Retreat Leader must communicate participants' health restrictions to Ubuntu in writing at least 30 days before the retreat.
+- The Retreat Leader must communicate participants' health restrictions to Ubuntu in writing at least 7 days before the retreat. *(changed v2)*
 - Ubuntu shall not be held liable for personal injury, loss or theft, except in cases of gross negligence.
-- Ubuntu's maximum liability is limited to 50% of the total contract value.
+- Ubuntu's maximum liability is limited to 50% of the total amount paid to Ubuntu for the retreat (accommodation and Shala rental). *(changed v2)*
 
 ### 13. HOUSE RULES & CONDUCT  *(new)*
 - Quiet hours: 9:30pm – 7:00am.
@@ -220,7 +224,7 @@ These services will be quoted and agreed upon separately between both parties.
 - Property damage caused by participants will be charged to the Retreat Leader.
 
 ### 14. SWIMMING POOL, WI-FI & PHOTOGRAPHY  *(new)*
-- **Swimming Pool:** Available to all registered retreat participants. All users must shower before entering.
+- **Swimming Pool:** Available to all registered retreat participants. All users are recommended to shower before entering. *(changed v2)*
 - **Wi-Fi:** Provided across the property in common areas, subject to local service availability.
 - **Photography & Media:** Ubuntu may photograph or film during the retreat for promotional use, subject to the Retreat Leader's permission. Participants will not be identified by name without written consent.
 
@@ -230,8 +234,10 @@ In the event of circumstances beyond reasonable control, Ubuntu shall give immed
 (b) a 100% credit valid for 24 months, or
 (c) a pro-rata refund minus a 5% administration fee.
 
+Any refund is paid to the party who made the payment: participants for accommodation, and the Retreat Leader for Shala rental. *(changed v2)*
+
 ### 16. CANCELLATION BY UBUNTU  *(new)*
-Ubuntu may cancel with 60 days' written notice. In that case, the Retreat Leader's group receives a 100% refund and priority rebooking within 18 months. For a short-notice cancellation by Ubuntu (less than 60 days), the group receives a full refund plus a 5% credit.
+*(changed v2)* Ubuntu may cancel with 30 days' written notice. In that case, every paying party receives a 100% refund of what they paid (participants for accommodation, the Retreat Leader for Shala rental), and the Retreat Leader receives priority rebooking within 18 months. If Ubuntu cancels at short notice (less than 30 days), they also receive a 5% credit on top of the full refund.
 
 ### 17. TERMINATION  *(new)*
 Either party may terminate this agreement for material breach with 14 days' written notice. Commission already earned on completed stays will still be settled according to Section 7.
@@ -259,7 +265,7 @@ By signing below, both parties acknowledge that they have read, understood and a
 **FIRST PARTY – UBUNTU BALI YOGA RETREAT**
 Company: PT Purusa Yoga Bali
 Name: [Andréa Drottholm / Tari / Cynthia]
-Position: [matching title]
+Position: Contract Representative
 Signature: [signature PNG, once uploaded]
 Date: [Agreement date]
 
@@ -270,8 +276,26 @@ Date: ______________________
 
 ---
 
-## Questions for you before I build it
+## Conflict check (v2)
 
-1. **Signatory titles:** what title should appear under each name? Andréa is currently "Contract Representative". What are Tari's and Cynthia's titles?
-2. **Section 18:** I merged the file's "mutual discussion" wording with the app's 4-step dispute process. Keep both, or only one?
-3. **Section 8:** should the cancellation table refer to the *participants' deposit*, as written above, or to something else in a partnership context?
+I checked the whole text against the rental model, where participants pay for rooms and the leader pays the Shala. These are the conflicts I found and fixed:
+
+| Where | Problem | Fix |
+|---|---|---|
+| Sec 4 | It never said who pays the Shala when Option B doesn't apply | Added: IDR 2,000,000/day, paid by the Retreat Leader |
+| Sec 5 | "Room changes must be approved" had no deadline | Linked it to the 14-day cut-off |
+| Sec 6 | "Failure to meet payment deadlines → cancellation without refund", but no deadline was defined | Set the due date to 14 days before the start (rooms paid by participants, Shala by the leader); unpaid rooms may be released |
+| Sec 6 | Said "all payments" without saying who pays | Split it: participants pay for rooms, the leader pays the Shala |
+| Sec 8 | Refund table based on a "deposit" and a 120-day short-notice rule from the package contract | Removed both |
+| Sec 12 | Liability "50% of total contract value", but there's no single contract value in a rental | Now "50% of the total amount paid to Ubuntu for the retreat" |
+| Sec 15/16 | "The group receives a refund", but the leader didn't pay for the rooms | Refunds go back to whoever paid |
+| Sec 9 | The leader's duties didn't mention paying the Shala | Added |
+| Sec 16 | 60 days | Changed to 30 days, as you asked (including the short-notice line) |
+
+I checked these and they still fit the rental model, so they are unchanged: Sec 3 (commission excludes refunds and cancellations), Sec 7 (commission paid after all room payments are received), Sec 11 (meals not included), Sec 13 (damage caused by participants charged to the leader, which matches the leader's duty in Sec 9).
+
+## Please confirm
+
+1. **Sec 8:** I read your instruction as two separate rules. Moving the **whole retreat** needs a request at least 1 month before, with the 10% fee. Changing the **number of rooms or guests** is allowed until 14 days before, with no fee. Is that right?
+2. **Sec 8:** there is no cash refund if the leader cancels outright. The money stays with Ubuntu as credit for new dates. OK?
+3. **Sec 6:** is it right that rooms and the Shala must be paid by **14 days before** the retreat start?
