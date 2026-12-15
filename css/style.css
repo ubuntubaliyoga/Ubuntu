@@ -697,3 +697,19 @@ table.ptable{width:100%;border-collapse:collapse;font-size:9.5px;font-family:'Mo
   .c-sec { page-break-inside: avoid !important; }
   .c-parties { page-break-inside: avoid !important; }
 }
+
+/* Leader Partnership contract tab */
+.pship-point{position:relative;border-radius:6px;padding:4px 6px;margin:0 -6px 4px;transition:background .2s;}
+.pship-point:hover{background:rgba(197,162,125,.07);}
+.pship-point.editing{background:var(--bg2,#F5EFE6);border:1px solid var(--gold,#C5A27D);padding:12px;margin:0 -6px 16px;}
+.pship-edit-btn{position:absolute;top:2px;right:4px;z-index:1;padding:3px 10px;border-radius:100px;border:1px solid var(--border,#E2D9CE);background:var(--surface,#fff);color:var(--muted,#8B7355);font-family:'Inter',sans-serif;font-size:11px;cursor:pointer;}
+.pship-edit-btn:hover{color:var(--text,#3D3935);border-color:var(--gold,#C5A27D);}
+.pship-point .c-sec-hd{padding-right:70px;}
+.contract-doc .c-sec ol{margin:0 0 8px 18px;font-size:12px;}
+.contract-doc .c-sec ol li{margin-bottom:3px;}
+.pship-lbl{display:block;font-family:'Inter',sans-serif;font-size:11px;font-weight:600;color:var(--muted,#8B7355);margin:8px 0 0;}
+.pship-in{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;border:1px solid var(--border,#E2D9CE);border-radius:6px;background:#fff;font-family:'Inter',sans-serif;font-size:14px;color:var(--text,#3D3935);}
+.pship-ta{font-size:13px;line-height:1.5;resize:vertical;}
+.pship-hint{font-family:'Inter',sans-serif;font-size:10.5px;color:var(--muted,#8B7355);margin-top:4px;line-height:1.4;}
+.pship-sub{font-family:'Inter',sans-serif;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dark,#3D3935);margin:14px 0 0;}
+.pship-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}

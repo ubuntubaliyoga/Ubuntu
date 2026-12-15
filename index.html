@@ -112,6 +112,7 @@
     <button class="deal-sub-tab" id="sub-edit" onclick="switchDealTab('edit')">Edit</button>
     <button class="deal-sub-tab" id="sub-offer" onclick="switchDealTab('offer')">Offer</button>
     <button class="deal-sub-tab" id="sub-contract" onclick="switchDealTab('contract')">Contract</button>
+    <button class="deal-sub-tab" id="sub-partnership" onclick="switchDealTab('partnership')">Leader Partnership contract</button>
     <div class="deal-toolbar-spacer"></div>
     <select id="notion-status" class="status-select">
       <option value="Draft">Draft</option>
@@ -381,6 +382,16 @@ Airport pick-up available on request.</textarea>
       <button class="pill-btn dark" onclick="printContract()">Print / Save PDF</button>
     </div>
     <div class="contract-wrap"><div id="contract-output"></div></div>
+  </div>
+
+  <div id="sub-view-partnership" style="display:none;">
+    <div class="view-hero"><div class="view-hero-title">Leader Partnership Contract</div><div class="view-hero-sub">Tap ✎ Edit on any point to change it. Changes are saved with this deal.</div></div>
+    <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;">
+      <button class="pill-btn dark" onclick="printPartnership()">Print / Save PDF</button>
+      <button class="pill-btn" onclick="partnerSaveAsDefault()">Save wording as default</button>
+      <button class="pill-btn" onclick="partnerResetWording()">Reset to original wording</button>
+    </div>
+    <div class="contract-wrap"><div id="partnership-output"></div></div>
   </div>
 </div>
 
@@ -973,6 +984,7 @@ Airport pick-up available on request.</textarea>
 <script src="/js/core.js"></script>
 <script src="/js/offer.js"></script>
 <script src="/js/drafts.js"></script>
+<script src="/js/partnership.js"></script>
 <script src="/js/crm.js"></script>
 <script src="/js/bizdev.js"></script>
 <script src="/js/pricing-engine.js"></script>
