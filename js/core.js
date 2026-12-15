@@ -212,7 +212,7 @@ function switchTab(t){
 
 function switchDealTab(t){
   activeDealTab=t;
-  ['drafts','edit','offer','contract'].forEach(v=>{
+  ['drafts','edit','offer','contract','partnership'].forEach(v=>{
     const el=$('sub-view-'+v);
     if(el)el.style.display=v===t?'block':'none';
   });
@@ -221,6 +221,7 @@ function switchDealTab(t){
   });
   if(t==='offer')renderOffer();
   if(t==='contract')renderContract();
+  if(t==='partnership')renderPartnership();
   if(t==='drafts'){loadDrafts();intentionalDraft=false;draftActive=false;window._templateMode=false;window._contractTemplateMode=false;}
   if(t==='edit'&&!window._templateMode&&!window._contractTemplateMode){
     const title=document.querySelector('#sub-view-edit .view-hero-title');
@@ -284,6 +285,7 @@ function newDraft(){
   autosaveOn=false;clearInterval(autosaveInterval);autosaveInterval=null;
   const s=$('autosave-status');if(s)s.textContent='';
   if(typeof extraServices!=='undefined'){extraServices=[];renderExtraServices();}
+  if(typeof resetPartnershipState==='function')resetPartnershipState();
   // Apply master template overrides
   const _tmpl=JSON.parse(localStorage.getItem('masterTemplate')||'null');
   if(_tmpl)TEMPLATE_FIELDS.forEach(id=>{const el=$(id);if(el&&_tmpl[id]!==undefined)el.value=_tmpl[id];});
