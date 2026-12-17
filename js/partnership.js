@@ -30,7 +30,7 @@ const PARTNER_SECTION_DEFS=[
 
 Ubuntu provides accommodation, yoga facilities and hospitality services. The Retreat Leader is responsible for organising and promoting the retreat and bringing participants to Ubuntu.
 
-This is a venue rental arrangement, not a retreat package. Participants pay Ubuntu directly for their own accommodation. The Retreat Leader pays Ubuntu only for the Shala rental, where it applies (Section 4).`},
+This is a venue rental arrangement, not a retreat package. Participants pay Ubuntu directly for their own accommodation. The Retreat Leader pays Ubuntu only for the Shala rental, where it applies (Section 5).`},
   {id:'commission',numbered:true,title:'Accommodation Referral Commission',body:
 `Ubuntu offers the following commission structure. It is based on the number of rooms successfully booked and occupied by participants referred directly by the Retreat Leader.
 
@@ -52,6 +52,24 @@ The applicable commission tier will be determined by the final number of rooms o
 Any special retreat accommodation rates must be mutually agreed upon in writing before the retreat is confirmed.
 
 The Retreat Leader may not offer accommodation below Ubuntu's agreed minimum selling price without prior written approval.`},
+  {id:'rates',numbered:true,title:'Room Rates 2027',body:
+`The following Ubuntu partnership room rates apply to retreats taking place in 2027. Rates are in IDR, per room, per night.
+
+**Low Season**: 6 January – 30 June and 1 September – 19 December 2027.
+
+Room | Low Season rate
+Gladak Bungalow | IDR 650,000
+Parvati Villa | IDR 750,000
+Buddha Villa | IDR 950,000
+
+**High Season**: 1 July – 31 August 2027, and the Christmas & New Year period (20 December 2027 – 5 January 2028).
+
+Room | High Season rate
+Gladak Bungalow | IDR 750,000
+Parvati Villa | IDR 950,000
+Buddha Villa | IDR 1,200,000
+
+The rate for each night is set by the season that night falls in. A stay that crosses from one season into the other is charged at the matching rate for each night.`},
   {id:'shala',numbered:true,title:'Complimentary Shala Rental Option',body:
 `For retreats booking a minimum of 5 rooms, the Retreat Leader may choose between the following two benefits:
 
@@ -83,14 +101,14 @@ If the Retreat Leader chooses Option A, or books fewer than 5 rooms, the Shala i
 `- All room reservations must be communicated to Ubuntu in advance.
 - Room availability and accommodation rates must be confirmed by Ubuntu.
 - The Retreat Leader must provide an estimated number of participants and required rooms.
-- Any changes to room numbers must be communicated to and approved by Ubuntu, no later than 14 days before the retreat start (see Section 8).
+- Any changes to room numbers must be communicated to and approved by Ubuntu, no later than 14 days before the retreat start (see Section 9).
 - Only participants directly referred by the Retreat Leader qualify for the commission arrangement.
 - The final number of qualifying rooms will be verified by Ubuntu after guest checkout.`},
   {id:'payments',numbered:true,title:'Payments & Bank Details',body:
 `Who pays what:
 
 - **Participants** pay Ubuntu directly for their own accommodation.
-- **The Retreat Leader** pays Ubuntu for the Shala rental, where it applies (see Section 4).
+- **The Retreat Leader** pays Ubuntu for the Shala rental, where it applies (see Section 5).
 
 Payments can be made by bank transfer to the account below, or through a payment link sent from Ubuntu's official WhatsApp number ({ub_phone}) or official email ({ub_email}). Payment links or bank details received from any other number or address are not valid. Please confirm them with Ubuntu before paying.
 
@@ -125,13 +143,13 @@ Payment is subject to the following conditions:
 
 If any outstanding payments remain, commission settlement will be postponed until full payment has been received.
 
-Commission will be transferred to the bank account designated by the Retreat Leader in Section 6.`},
+Commission will be transferred to the bank account designated by the Retreat Leader in Section 7.`},
   {id:'reschedule',numbered:true,title:'Date Changes & Rescheduling',body:
 `To keep things flexible for the Retreat Leader, there is no cancellation refund table. Instead, bookings can be moved:
 
 - **Rescheduling the retreat:** the retreat dates can be moved to new dates, subject to availability. The request must be made at least 1 month (30 days) before the retreat start. A 10% administrative fee applies to amounts already paid.
-- **Room and participant changes:** the number of rooms or participants can be adjusted until 14 days before the retreat start, as described in Section 5.
-- **Within 14 days of the retreat start:** bookings are final. Payments are not refundable, except under Force Majeure (Section 15) or cancellation by Ubuntu (Section 16).
+- **Room and participant changes:** the number of rooms or participants can be adjusted until 14 days before the retreat start, as described in Section 6.
+- **Within 14 days of the retreat start:** bookings are final. Payments are not refundable, except under Force Majeure (Section 16) or cancellation by Ubuntu (Section 17).
 - Payments already made are carried over to the new dates. They are not refunded in cash.
 - No commission or complimentary Shala benefit is due on rooms that are cancelled or not occupied.`},
   {id:'leader_resp',numbered:true,title:'Responsibilities of the Retreat Leader',body:
@@ -142,7 +160,7 @@ Commission will be transferred to the bank account designated by the Retreat Lea
 - Provide accurate retreat information to participants.
 - Communicate participant numbers and arrival details in advance.
 - Coordinate the retreat schedule with Ubuntu.
-- Pay the Shala rental where it applies (Section 4).
+- Pay the Shala rental where it applies (Section 5).
 - Respect Ubuntu's facilities, staff, guests and house policies.
 - Ensure that participants maintain appropriate conduct throughout their stay.`},
   {id:'ubuntu_resp',numbered:true,title:'Responsibilities of Ubuntu',body:
@@ -189,7 +207,7 @@ Any refund is paid to the party who made the payment: participants for accommoda
   {id:'ubuntu_cancel',numbered:true,title:'Cancellation by Ubuntu',body:
 `Ubuntu may cancel with 30 days' written notice. In that case, every paying party receives a 100% refund of what they paid (participants for accommodation, the Retreat Leader for Shala rental), and the Retreat Leader receives priority rebooking within 18 months. If Ubuntu cancels at short notice (less than 30 days), they also receive a 5% credit on top of the full refund.`},
   {id:'termination',numbered:true,title:'Termination',body:
-`Either party may terminate this agreement for material breach with 14 days' written notice. Commission already earned on completed stays will still be settled according to Section 7.`},
+`Either party may terminate this agreement for material breach with 14 days' written notice. Commission already earned on completed stays will still be settled according to Section 8.`},
   {id:'dispute',numbered:true,title:'Dispute Resolution',body:
 `Any disagreement arising from this partnership shall first be addressed through mutual discussion and good-faith negotiation, in these steps:
 
