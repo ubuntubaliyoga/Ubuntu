@@ -373,7 +373,8 @@ Airport pick-up available on request.</textarea>
       <button class="pill-btn offer-mode-btn active" data-mode="original" onclick="setOfferMode('original')">Original offer</button>
       <button class="pill-btn offer-mode-btn" data-mode="editable" onclick="setOfferMode('editable')">✎ Editable offer</button>
       <button class="pill-btn dark" onclick="printOffer()">Print / Save PDF</button>
-      <button class="pill-btn" id="offer-reset-all" style="display:none;" onclick="offerResetAll()">Reset all edits</button>
+      <button class="pill-btn offer-editable-only" id="offer-reset-all" style="display:none;" onclick="offerResetAll()">Reset to template</button>
+      <button class="pill-btn offer-editable-only" id="offer-save-tmpl" style="display:none;" onclick="offerSaveAsTemplate()">Save as template</button>
     </div>
     <div class="email-wrap"><div class="email" id="offer-output"></div></div>
   </div>

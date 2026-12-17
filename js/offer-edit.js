@@ -8,6 +8,9 @@
 let offerMode='original';  // 'original' | 'editable'
 let offerEdits={};         // key -> edited HTML
 let offerEditing=null;     // key of the point open for editing
+// Encode a point key for use inside onclick='...' — encodeURIComponent leaves ' unescaped,
+// which broke the Edit button on "What's Included".
+const offerKeyEnc=k=>encodeURIComponent(k).replace(/['()*!]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
 
 function offerBlocks(){
   const tmp=document.createElement('template'); // inert: nothing loads or runs while parsing
@@ -44,9 +47,13 @@ function offerSanitize(html){
   return out.innerHTML;
 }
 
+function offerFillName(html){
+  const n=($('f-name')?.value||'').trim();
+  return n?html.replace(/\[Name\]/g,n.replace(/&/g,'&amp;').replace(/</g,'&lt;')):html;
+}
 function buildEditableOfferHTML(){
   const {rootClass,blocks}=offerBlocks();
-  return `<div class="${rootClass}">${blocks.map(b=>b.key==='pricing'?offerPriceListHTML():(offerEdits[b.key]??b.html)).join('')}</div>`;
+  return `<div class="${rootClass}">${blocks.map(b=>b.key==='pricing'?offerPriceListHTML():offerFillName(offerEdits[b.key]??b.html)).join('')}</div>`;
 }
 // What Print / Save PDF uses: the version currently on screen.
 function offerHTMLForPrint(){return offerMode==='editable'?buildEditableOfferHTML():buildOfferHTML();}
@@ -55,7 +62,7 @@ function setOfferMode(m){
   offerMode=m==='editable'?'editable':'original';
   offerEditing=null;
   document.querySelectorAll('.offer-mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===offerMode));
-  const r=$('offer-reset-all');if(r)r.style.display=offerMode==='editable'?'':'none';
+  document.querySelectorAll('.offer-editable-only').forEach(e=>e.style.display=offerMode==='editable'?'':'none');
   renderOffer();
 }
 
@@ -65,8 +72,8 @@ function renderEditableOffer(){
   out.innerHTML=`<div class="${rootClass}">${blocks.map(b=>{
     if(b.key==='pricing')return offerPriceListPoint();
     const edited=b.key in offerEdits;
-    const html=edited?offerEdits[b.key]:b.html;
-    const kEsc=encodeURIComponent(b.key);
+    const html=edited?(offerEditing===b.key?offerEdits[b.key]:offerFillName(offerEdits[b.key])):b.html;
+    const kEsc=offerKeyEnc(b.key);
     if(offerEditing===b.key){
       return `<div class="pship-point editing offer-point" data-key="${kEsc}">
         <div class="offer-edit-bar">
@@ -105,9 +112,51 @@ function offerResetPoint(k){
   offerEditing=null;if(typeof markDraftActive==='function')markDraftActive();renderEditableOffer();
 }
 function offerResetAll(){
-  if(!Object.keys(offerEdits).length&&!offerPriceList){alert('There are no edits to reset.');return;}
-  if(!confirm('Remove all edits and go back to the offer generated from the Edit form?'))return;
-  offerEdits={};offerPriceList=null;offerPLDraft=null;offerEditing=null;if(typeof markDraftActive==='function')markDraftActive();renderEditableOffer();
+  if(!confirm('Undo all changes to this offer and start again from the template?'))return;
+  offerApplyTemplate();if(typeof markDraftActive==='function')markDraftActive();renderEditableOffer();
+}
+
+
+// ── Editable offer template ───────────────────────────────────────────────
+// Built-in template = the Editable offer Ubuntu set up on 17 Dec 2026.
+// Every deal without its own edits starts from this. "Save as template"
+// stores a newer version on this device (localStorage), overriding it.
+const OFFER_EDIT_TEMPLATE_DEFAULT={
+  intro:`<div class="c-sec">
+    <p>Hi [Name],</p><p>Warm greetings from Ubuntu Bali!</p><p>We’d love to welcome you and your community to our sanctuary in Canggu. Below, you’ll find our retreat leader rate sheet options. Take a look through, and let us know your preferred dates or group size so we can put together the best setup for your retreat.</p>
+  </div>`,
+  notes:`<div class="c-sec"><p><b>Maximum Capacity:</b> 15 overnight guests. Additional participants are welcome in the shala for classes and sessions, but we do not recommend exceeding 15 overnight guests to keep everyone comfortable.</p></div>`,
+  'sec:Also of Interest':`<div class="c-sec">
+    <div class="c-sec-hd">Also of Interest</div>
+    <p>Ayurvedic or Balinese menus available on request.</p><p>Day trips and activities around Bali can be arranged.</p><p>Massages, rituals, and photography available.</p><p>Airport pick-up available on request.</p><p>Motor bike rentals available on request.</p>
+  </div>`,
+  __pricelist:{
+    title:'Retreat Hosting Rate',
+    subtitle:'Rates in IDR, per room, per night, one person',
+    rows:[
+      {item:'Gladak Bungalow',low:'650000',high:'750000'},
+      {item:'Parvati Villa',low:'750000',high:'850000'},
+      {item:'Buddha Villa',low:'850000',high:'1300000'},
+      {item:'Additional cost per person in one room',low:'200000',high:'200000'},
+    ],
+    discounts:[{label:'Discount',pct:''}],
+    note:'Room prices do not include the 15% tax (10% government tax + 5% service charge).',
+  },
+};
+function offerTemplate(){
+  let t=null;try{t=JSON.parse(localStorage.getItem('masterOfferEditTemplate')||'null');}catch(e){}
+  return JSON.parse(JSON.stringify(t&&typeof t==='object'?t:OFFER_EDIT_TEMPLATE_DEFAULT));
+}
+function offerApplyTemplate(){
+  const t=offerTemplate();
+  offerPriceList=t.__pricelist||null;delete t.__pricelist;delete t.pricing;
+  offerEdits=t;offerPLDraft=null;offerEditing=null;
+}
+function offerSaveAsTemplate(){
+  if(!confirm('Use this Editable offer as the template for all new offers on this device?'))return;
+  const st=getOfferEditsState()||{};
+  localStorage.setItem('masterOfferEditTemplate',JSON.stringify(st));
+  alert('Saved as the Editable offer template.');
 }
 
 // Draft persistence hooks (called from getFormState / setFormState / newDraft).
@@ -116,13 +165,14 @@ function getOfferEditsState(){
   return Object.keys(o).length?o:null;
 }
 function setOfferEditsState(s){
-  offerEdits=s&&typeof s==='object'?{...s}:{};
+  if(!s||typeof s!=='object'||!Object.keys(s).length){offerApplyTemplate();return;} // deals without edits start from the template
+  offerEdits={...s};
   offerPriceList=offerEdits.__pricelist||null;delete offerEdits.__pricelist;delete offerEdits.pricing;
   offerEditing=null;offerPLDraft=null;
 }
-function resetOfferEditsState(){offerEdits={};offerPriceList=null;offerPLDraft=null;offerEditing=null;offerMode='original';
+function resetOfferEditsState(){offerApplyTemplate();offerMode='original';
   document.querySelectorAll('.offer-mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode==='original'));
-  const r=$('offer-reset-all');if(r)r.style.display='none';}
+  document.querySelectorAll('.offer-editable-only').forEach(e=>e.style.display='none');}
 
 // ── Package & Pricing in the Editable offer: a manual IDR price list ──────
 // No calculations: Item | Low Season | High Season, typed in by hand,
@@ -175,7 +225,7 @@ function offerPriceListHTML(){
   </div>`;
 }
 function offerPriceListPoint(){
-  const k=encodeURIComponent('pricing');
+  const k=offerKeyEnc('pricing');
   if(offerEditing==='pricing')return `<div class="pship-point editing offer-point" data-key="${k}">${offerPriceListEditor()}</div>`;
   return `<div class="pship-point offer-point" data-key="${k}">
       <button class="pship-edit-btn" onclick="offerEditPoint('${k}')">✎ Edit</button>
@@ -225,3 +275,6 @@ function offerPLSave(){
 }
 function offerPLCancel(){offerPLDraft=null;offerEditing=null;renderEditableOffer();}
 function offerPLReset(){offerPriceList=null;offerPLDraft=null;offerEditing=null;if(typeof markDraftActive==='function')markDraftActive();renderEditableOffer();}
+
+// Start the first session from the template too.
+offerApplyTemplate(); // offerTemplate() guards localStorage access
