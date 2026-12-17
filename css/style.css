@@ -718,9 +718,17 @@ table.ptable{width:100%;border-collapse:collapse;font-size:9.5px;font-family:'Mo
 .offer-mode-btn.active{background:var(--gold,#C5A27D);border-color:var(--gold,#C5A27D);color:#fff;}
 .offer-point{margin:0 -6px 2px;}
 .offer-point > .c-sec,.offer-point > .c-hd,.offer-point > .c-parties{margin-bottom:12px;}
-.offer-edited-tag{position:absolute;top:4px;left:6px;font-family:'Inter',sans-serif;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--gold,#C5A27D);border-radius:100px;padding:1px 7px;z-index:1;}
+.offer-edited-tag{position:absolute;top:6px;right:72px;font-family:'Inter',sans-serif;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--gold,#C5A27D);border-radius:100px;padding:1px 7px;z-index:1;}
 .offer-editable{background:#fff;border:1px dashed var(--gold,#C5A27D);border-radius:6px;padding:10px 12px;outline:none;min-height:40px;}
 .offer-editable:focus{border-style:solid;box-shadow:0 0 0 3px rgba(197,162,125,.18);}
 .offer-edit-bar{display:flex;align-items:center;gap:6px;margin-bottom:8px;}
 .offer-edit-label{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;color:var(--muted,#8B7355);margin-right:auto;}
 .offer-fmt-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--border,#E2D9CE);background:#fff;cursor:pointer;font-size:13px;}
+
+/* Editable offer: manual price list editor */
+.opl-grid{display:grid;grid-template-columns:2fr 1fr 1fr 28px;gap:6px;align-items:center;margin-top:6px;}
+.opl-grid2{grid-template-columns:2fr 1fr 28px;}
+.opl-grid .pship-in{margin-top:0;font-size:13px;padding:7px 8px;}
+.opl-head{font-family:'Inter',sans-serif;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8B7355);}
+.opl-del{width:28px;height:28px;border-radius:6px;border:1px solid var(--border,#E2D9CE);background:#fff;color:#B04A3A;cursor:pointer;}
+@media (max-width:520px){.opl-grid{grid-template-columns:1fr 1fr 28px;}.opl-grid > .pship-in:first-child{grid-column:1 / -1;}.opl-grid2{grid-template-columns:1fr 80px 28px;}.opl-grid2 > .pship-in:first-child{grid-column:auto;}.opl-head{display:none;}}

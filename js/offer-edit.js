@@ -46,7 +46,7 @@ function offerSanitize(html){
 
 function buildEditableOfferHTML(){
   const {rootClass,blocks}=offerBlocks();
-  return `<div class="${rootClass}">${blocks.map(b=>offerEdits[b.key]??b.html).join('')}</div>`;
+  return `<div class="${rootClass}">${blocks.map(b=>b.key==='pricing'?offerPriceListHTML():(offerEdits[b.key]??b.html)).join('')}</div>`;
 }
 // What Print / Save PDF uses: the version currently on screen.
 function offerHTMLForPrint(){return offerMode==='editable'?buildEditableOfferHTML():buildOfferHTML();}
@@ -63,6 +63,7 @@ function renderEditableOffer(){
   const out=$('offer-output');if(!out)return;
   const {rootClass,blocks}=offerBlocks();
   out.innerHTML=`<div class="${rootClass}">${blocks.map(b=>{
+    if(b.key==='pricing')return offerPriceListPoint();
     const edited=b.key in offerEdits;
     const html=edited?offerEdits[b.key]:b.html;
     const kEsc=encodeURIComponent(b.key);
@@ -90,7 +91,7 @@ function renderEditableOffer(){
 }
 
 function offerEditPoint(k){
-  offerEditing=decodeURIComponent(k);renderEditableOffer();
+  offerEditing=decodeURIComponent(k);offerPLDraft=null;renderEditableOffer();
   const el=document.querySelector(`.offer-point[data-key="${k}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function offerCancelPoint(){offerEditing=null;renderEditableOffer();}
@@ -104,14 +105,123 @@ function offerResetPoint(k){
   offerEditing=null;if(typeof markDraftActive==='function')markDraftActive();renderEditableOffer();
 }
 function offerResetAll(){
-  if(!Object.keys(offerEdits).length){alert('There are no edits to reset.');return;}
+  if(!Object.keys(offerEdits).length&&!offerPriceList){alert('There are no edits to reset.');return;}
   if(!confirm('Remove all edits and go back to the offer generated from the Edit form?'))return;
-  offerEdits={};offerEditing=null;if(typeof markDraftActive==='function')markDraftActive();renderEditableOffer();
+  offerEdits={};offerPriceList=null;offerPLDraft=null;offerEditing=null;if(typeof markDraftActive==='function')markDraftActive();renderEditableOffer();
 }
 
 // Draft persistence hooks (called from getFormState / setFormState / newDraft).
-function getOfferEditsState(){return Object.keys(offerEdits).length?{...offerEdits}:null;}
-function setOfferEditsState(s){offerEdits=s&&typeof s==='object'?{...s}:{};offerEditing=null;}
-function resetOfferEditsState(){offerEdits={};offerEditing=null;offerMode='original';
+function getOfferEditsState(){
+  const o={...offerEdits};if(offerPriceList)o.__pricelist=JSON.parse(JSON.stringify(offerPriceList));
+  return Object.keys(o).length?o:null;
+}
+function setOfferEditsState(s){
+  offerEdits=s&&typeof s==='object'?{...s}:{};
+  offerPriceList=offerEdits.__pricelist||null;delete offerEdits.__pricelist;delete offerEdits.pricing;
+  offerEditing=null;offerPLDraft=null;
+}
+function resetOfferEditsState(){offerEdits={};offerPriceList=null;offerPLDraft=null;offerEditing=null;offerMode='original';
   document.querySelectorAll('.offer-mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode==='original'));
   const r=$('offer-reset-all');if(r)r.style.display='none';}
+
+// ── Package & Pricing in the Editable offer: a manual IDR price list ──────
+// No calculations: Item | Low Season | High Season, typed in by hand,
+// plus a separate Discount box (% filled in per client) and a tax note.
+let offerPriceList=null;  // null = defaults below
+let offerPLDraft=null;    // working copy while the editor is open
+
+function offerPriceListDefault(){
+  return {
+    title:'Retreat Hosting Rate',
+    subtitle:'Rates in IDR, per room, per night',
+    rows:[
+      {item:'Gladak Bungalow',low:'650000',high:'750000'},
+      {item:'Parvati Villa',low:'750000',high:'950000'},
+      {item:'Buddha Villa',low:'950000',high:'1200000'},
+      {item:'Additional cost per person (Meals, Shala, Staff)',low:'',high:''},
+    ],
+    discounts:[{label:'Discount',pct:''}],
+    note:'Room prices do not include the 15% tax (10% government tax + 5% service charge).',
+  };
+}
+function offerPL(){return offerPriceList||offerPriceListDefault();}
+const oplEsc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function oplIDR(v){
+  const t=String(v??'').trim();
+  if(!t)return '<span style="color:#C0B8B0;">—</span>';
+  if(/^(idr\s*)?[\d.,\s]+$/i.test(t)){const n=Number(t.replace(/[^\d]/g,''));if(n)return 'IDR '+n.toLocaleString('en-US');}
+  return oplEsc(t); // free text such as "on request"
+}
+function offerPriceListHTML(){
+  const pl=offerPL();
+  const disc=pl.discounts.filter(d=>d.label.trim()||String(d.pct).trim()).map(d=>`
+        <div class="e-invest-row" style="padding:7px 0;border-bottom:1px solid #E2D9CE;">
+          <span>${oplEsc(d.label||'Discount')}</span>
+          <span style="font-size:13px;font-weight:600;color:#3D3935;">${String(d.pct).trim()?oplEsc(String(d.pct).trim().replace(/%$/,''))+' %':'<span style="color:#C0B8B0;font-weight:400;">______ %</span>'}</span>
+        </div>`).join('');
+  return `<div class="c-sec c-sec-pricing">
+    <div class="c-sec-hd">${oplEsc(pl.title)}</div>
+    ${pl.subtitle?`<p style="font-size:11px;color:#9E948A;font-style:italic;">${oplEsc(pl.subtitle)}</p>`:''}
+    <div class="e-package" style="margin:8px 0 0;">
+      <table class="ptable">
+        <thead><tr class="pt-colhead"><td class="col-item">ITEM</td><td class="col-rate">LOW SEASON</td><td class="col-sub">HIGH SEASON</td></tr></thead>
+        <tbody>${pl.rows.map(r=>`<tr class="pt-item"><td class="col-item">${oplEsc(r.item)}</td><td class="col-rate">${oplIDR(r.low)}</td><td class="col-sub">${oplIDR(r.high)}</td></tr>`).join('')}</tbody>
+      </table>
+      ${disc?`<div class="e-investment" style="margin-top:14px;">
+        <div class="e-invest-section-label" style="padding-top:0;margin-bottom:4px;font-family:'Cormorant Garamond',serif;font-size:14px;letter-spacing:0;text-transform:none;color:#3D3935;font-weight:600;">Discount</div>${disc}
+      </div>`:''}
+      ${pl.note?`<p style="margin-top:12px;font-size:11px;color:#7A6040;font-style:italic;">* ${oplEsc(pl.note)}</p>`:''}
+    </div>
+  </div>`;
+}
+function offerPriceListPoint(){
+  const k=encodeURIComponent('pricing');
+  if(offerEditing==='pricing')return `<div class="pship-point editing offer-point" data-key="${k}">${offerPriceListEditor()}</div>`;
+  return `<div class="pship-point offer-point" data-key="${k}">
+      <button class="pship-edit-btn" onclick="offerEditPoint('${k}')">✎ Edit</button>
+      ${offerPriceList?'<span class="offer-edited-tag">edited</span>':''}${offerPriceListHTML()}</div>`;
+}
+function offerPriceListEditor(){
+  if(!offerPLDraft)offerPLDraft=JSON.parse(JSON.stringify(offerPL()));
+  const d=offerPLDraft;
+  const inp=(cls,i,f,v,ph='')=>`<input class="pship-in opl-in" data-opl="${cls}" data-i="${i}" data-f="${f}" value="${oplEsc(v)}" placeholder="${ph}">`;
+  return `<div class="offer-edit-bar"><span class="offer-edit-label">Editing: Package &amp; Pricing (no calculations — type the prices)</span></div>
+    <label class="pship-lbl">Heading<input class="pship-in" id="opl-title" value="${oplEsc(d.title)}"></label>
+    <label class="pship-lbl">Line under the heading<input class="pship-in" id="opl-subtitle" value="${oplEsc(d.subtitle)}"></label>
+    <div class="pship-sub">Price list (IDR)</div>
+    <div class="opl-grid opl-head"><span>Item</span><span>Low season</span><span>High season</span><span></span></div>
+    ${d.rows.map((r,i)=>`<div class="opl-grid">${inp('row',i,'item',r.item,'Item')}${inp('row',i,'low',r.low,'e.g. 650000')}${inp('row',i,'high',r.high,'e.g. 750000')}<button class="opl-del" title="Remove row" onclick="offerPLRemove('rows',${i})">✕</button></div>`).join('')}
+    <button class="pill-btn" style="margin-top:8px;" onclick="offerPLAdd('rows')">+ Add row</button>
+    <div class="pship-sub">Discount box (fill in % per client — leave empty to show a blank line)</div>
+    ${d.discounts.map((r,i)=>`<div class="opl-grid opl-grid2">${inp('disc',i,'label',r.label,'Label')}${inp('disc',i,'pct',r.pct,'%')}<button class="opl-del" title="Remove" onclick="offerPLRemove('discounts',${i})">✕</button></div>`).join('')}
+    <button class="pill-btn" style="margin-top:8px;" onclick="offerPLAdd('discounts')">+ Add discount line</button>
+    <label class="pship-lbl">Note under the table<textarea class="pship-in pship-ta" id="opl-note" rows="2">${oplEsc(d.note)}</textarea></label>
+    <div class="pship-hint">Numbers are shown as IDR with thousands separators (650000 → IDR 650,000). You can also type text like "on request".</div>
+    <div class="pship-actions">
+      <button class="pill-btn dark" onclick="offerPLSave()">Save</button>
+      <button class="pill-btn" onclick="offerPLCancel()">Cancel</button>
+      ${offerPriceList?`<button class="pill-btn" style="margin-left:auto;" onclick="offerPLReset()">Reset to default</button>`:''}
+    </div>`;
+}
+function offerPLRead(){
+  const d=offerPLDraft;if(!d)return;
+  const v=id=>{const e=$(id);return e?e.value:'';};
+  d.title=v('opl-title');d.subtitle=v('opl-subtitle');d.note=v('opl-note');
+  document.querySelectorAll('.opl-in').forEach(e=>{
+    const list=e.dataset.opl==='row'?d.rows:d.discounts;const it=list[+e.dataset.i];if(it)it[e.dataset.f]=e.value;
+  });
+}
+function offerPLAdd(list){
+  offerPLRead();
+  offerPLDraft[list].push(list==='rows'?{item:'',low:'',high:''}:{label:'Discount',pct:''});
+  renderEditableOffer();
+}
+function offerPLRemove(list,i){offerPLRead();offerPLDraft[list].splice(i,1);renderEditableOffer();}
+function offerPLSave(){
+  offerPLRead();const d=offerPLDraft;
+  d.rows=d.rows.filter(r=>r.item.trim()||r.low.trim()||r.high.trim());
+  offerPriceList=d;offerPLDraft=null;offerEditing=null;
+  if(typeof markDraftActive==='function')markDraftActive();renderEditableOffer();
+}
+function offerPLCancel(){offerPLDraft=null;offerEditing=null;renderEditableOffer();}
+function offerPLReset(){offerPriceList=null;offerPLDraft=null;offerEditing=null;if(typeof markDraftActive==='function')markDraftActive();renderEditableOffer();}
