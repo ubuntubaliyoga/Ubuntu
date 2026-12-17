@@ -370,7 +370,10 @@ Airport pick-up available on request.</textarea>
     <div class="view-hero"><div class="view-hero-title">Offer Preview</div></div>
     <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;">
       <button class="pill-btn" onclick="switchDealTab('edit')">← Back</button>
+      <button class="pill-btn offer-mode-btn active" data-mode="original" onclick="setOfferMode('original')">Original offer</button>
+      <button class="pill-btn offer-mode-btn" data-mode="editable" onclick="setOfferMode('editable')">✎ Editable offer</button>
       <button class="pill-btn dark" onclick="printOffer()">Print / Save PDF</button>
+      <button class="pill-btn" id="offer-reset-all" style="display:none;" onclick="offerResetAll()">Reset all edits</button>
     </div>
     <div class="email-wrap"><div class="email" id="offer-output"></div></div>
   </div>
@@ -985,6 +988,7 @@ Airport pick-up available on request.</textarea>
 <script src="/js/offer.js"></script>
 <script src="/js/drafts.js"></script>
 <script src="/js/partnership.js"></script>
+<script src="/js/offer-edit.js"></script>
 <script src="/js/crm.js"></script>
 <script src="/js/bizdev.js"></script>
 <script src="/js/pricing-engine.js"></script>

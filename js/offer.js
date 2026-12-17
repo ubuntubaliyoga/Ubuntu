@@ -49,6 +49,7 @@ function getFormState(){
   s['f-parvati-on']=$('f-parvati-on').checked;
   s['f-buddha-on']=$('f-buddha-on').checked;
   s['extra-services']=getExtraServicesState();
+  if(typeof getOfferEditsState==='function'){const oe=getOfferEditsState();if(oe)s['offer-edits']=oe;}
   if(typeof getPartnershipState==='function'){const ps=getPartnershipState();if(ps)s['partnership']=ps;}
   s['price-display']=document.querySelector('input[name="price-display"]:checked')?.value||'both';
   if (window._linkedLeadId) { s['_linkedLeadId'] = window._linkedLeadId; s['_linkedLeadName'] = window._linkedLeadName || ''; }
@@ -62,6 +63,7 @@ function setFormState(s){
   if(r)r.checked=true;
   ['parvati','buddha'].forEach(n=>$(`${n}-fields`).classList.toggle('disabled',!$(`f-${n}-on`).checked));
   if(s['extra-services'])setExtraServicesState(s['extra-services']);
+  if(typeof setOfferEditsState==='function')setOfferEditsState(s['offer-edits']||null);
   if(typeof setPartnershipState==='function')setPartnershipState(s['partnership']||null);
   if(s['f-currency']&&typeof onCurrencyChange==='function')onCurrencyChange(s['f-currency']);
 }
@@ -305,7 +307,7 @@ function buildContractHTML(){
 </div>`;
 }
 
-function renderOffer(){$('offer-output').innerHTML=buildOfferHTML();}
+function renderOffer(){if(typeof offerMode!=='undefined'&&offerMode==='editable'){renderEditableOffer();return;}$('offer-output').innerHTML=buildOfferHTML();}
 function renderContract(){$('contract-output').innerHTML=buildContractHTML();}
 function render(){}
 
