@@ -13,7 +13,7 @@ const PARTNER_SIGNATORIES={
 const PARTNER_DETAIL_DEFS={
   leader_name:'',leader_company:'',leader_address:'',leader_contact:'',
   leader_bank_holder:'',leader_bank_name:'',leader_bank_account:'',leader_bank_swift:'',
-  signatory:'andrea',agreement_date:'',valid_until:'',
+  signatory:'andrea',agreement_date:'',valid_until:'',partnership_start:'',partnership_until:'',
   ub_address:'Bali, Indonesia',ub_phone:'+62 812 3862 0082',ub_email:'namaste@ubuntubali.com',
 };
 
@@ -363,7 +363,12 @@ function partnerHeaderHTML(){
     <div class="c-hd-title">Retreat Leader Partnership Agreement</div>
     <div class="c-hd-sub">PT Purusa Yoga Bali · Operating as Ubuntu Bali Yoga Retreat</div>
   </div>
-  <div class="c-datebar">Date: ${partnerVal('agreement_date')?pEsc(fmtDS(partnerVal('agreement_date'))):'___________'}</div>`;
+  <div class="c-datebar">Partnership period: ${partnerPeriodDate('partnership_start')} &nbsp;–&nbsp; ${partnerPeriodDate('partnership_until')}</div>`;
+}
+// Start defaults to the agreement date until a start date is chosen.
+function partnerPeriodDate(k){
+  const v=partnerVal(k)||(k==='partnership_start'?partnerVal('agreement_date'):'');
+  return v?pEsc(fmtDS(v)):'___________';
 }
 function buildPartnershipHTML(){
   const st=partnerEnsure();
@@ -383,15 +388,15 @@ function renderPartnership(){
   const [hd,dateBar]=partnerHeaderHTML().split('<div class="c-datebar">');
   const dateOpen=partnerEditing==='__date';
   const datePoint=`<div class="pship-point${dateOpen?' editing':''}" id="pship-__date">${dateOpen
-    ?`<div class="c-sec-hd">Agreement date</div>${partnerField('agreement_date','Date shown at the top and in the signatures','date')}
+    ?`<div class="c-sec-hd">Partnership period</div>${partnerField('partnership_start','Start date','date',partnerVal('agreement_date'))}${partnerField('partnership_until','Until','date')}
       <div class="pship-actions"><button class="pill-btn dark" onclick="partnerSaveDate()">Save</button><button class="pill-btn" onclick="partnerCancel()">Cancel</button></div>`
     :`<button class="pship-edit-btn" onclick="partnerEdit('__date')">✎ Edit</button><div class="c-datebar">${dateBar}`}</div>`;
   out.innerHTML=`<div class="contract-doc">${hd}${datePoint}${body}
     <div style="text-align:center;margin-top:18px;"><button class="pill-btn" onclick="partnerAddPoint()">+ Add point</button></div></div>`;
 }
 
-function partnerField(k,label,type='text'){
-  return `<label class="pship-lbl">${label}<input class="pship-in" type="${type}" data-pk="${k}" value="${pEsc(partnerEnsure().details[k]||'')}" placeholder=""></label>`;
+function partnerField(k,label,type='text',fallback=''){
+  return `<label class="pship-lbl">${label}<input class="pship-in" type="${type}" data-pk="${k}" value="${pEsc(partnerEnsure().details[k]||fallback)}" placeholder=""></label>`;
 }
 function partnerSignatorySelect(){
   const cur=partnerEnsure().details.signatory;
@@ -439,8 +444,7 @@ function partnerSave(id){
   partnerEditing=null;partnerTouched();renderPartnership();
 }
 function partnerSaveDate(){
-  const el=document.querySelector('#pship-__date [data-pk=agreement_date]');
-  if(el)partnerEnsure().details.agreement_date=el.value.trim();
+  document.querySelectorAll('#pship-__date [data-pk]').forEach(el=>{partnerEnsure().details[el.dataset.pk]=el.value.trim();});
   partnerEditing=null;partnerTouched();renderPartnership();
 }
 function partnerDelete(id){
