@@ -273,5 +273,5 @@ appTemplateLoad('offer').then(ok=>{
   if(ok&&!offerEditing){offerDoc=null;if(offerMode==='editable'&&typeof activeDealTab!=='undefined'&&activeDealTab==='offer')renderEditableOffer();}
 });
 appTemplateLoad('partnership').then(ok=>{
-  if(ok&&partnerState&&partnerFresh&&!partnerEditing){partnerState.sections=partnerDefaultSections();if(activeDealTab==='partnership')renderPartnership();}
+  if(ok)partnerReload();
 });

@@ -285,7 +285,6 @@ function newDraft(){
   autosaveOn=false;clearInterval(autosaveInterval);autosaveInterval=null;
   const s=$('autosave-status');if(s)s.textContent='';
   if(typeof extraServices!=='undefined'){extraServices=[];renderExtraServices();}
-  if(typeof resetPartnershipState==='function')resetPartnershipState();
   if(typeof resetOfferEditsState==='function')resetOfferEditsState();
   // Apply master template overrides
   const _tmpl=JSON.parse(localStorage.getItem('masterTemplate')||'null');

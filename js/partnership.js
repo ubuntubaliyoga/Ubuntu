@@ -229,7 +229,8 @@ Any refund is paid to the party who made the payment: participants for accommoda
 
 let partnerState=null;   // {details:{...}, sections:[...]}
 let partnerEditing=null; // id of the point currently open for editing
-let partnerFresh=false;  // true while the current deal shows the untouched template
+// Standalone: ONE shared contract, not tied to any deal or the Edit form.
+// Every Save stores the whole contract (wording + details) via appTemplateSave('partnership').
 
 // ── Shared templates (Editable offer + Leader Partnership) ─────────────────
 // Every Save of an edit makes the current version the template for new deals.
@@ -260,31 +261,22 @@ function appTemplateSave(key,data){
   fetch('/api/notion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'saveTemplate',key,template:data})}).catch(()=>{});
 }
 
-function partnerDefaultSections(){
-  const saved=appTemplateCached('partnership');
-  return JSON.parse(JSON.stringify(Array.isArray(saved)&&saved.length?saved:PARTNER_SECTION_DEFS));
-}
 function partnerFreshState(){
+  const saved=appTemplateCached('partnership');
+  // Older saves held only the sections array; current saves hold {sections, details}.
+  const sections=Array.isArray(saved)?saved:(saved&&Array.isArray(saved.sections)?saved.sections:null);
+  const details=saved&&!Array.isArray(saved)&&saved.details?saved.details:{};
   const today=todayStr();
-  return {details:{...PARTNER_DETAIL_DEFS,agreement_date:today,valid_until:addDays(today,7)},sections:partnerDefaultSections()};
+  return {
+    sections:JSON.parse(JSON.stringify(sections&&sections.length?sections:PARTNER_SECTION_DEFS)),
+    details:{...PARTNER_DETAIL_DEFS,agreement_date:today,valid_until:addDays(today,7),...details},
+  };
 }
-function partnerEnsure(){if(!partnerState){partnerState=partnerFreshState();partnerFresh=true;}return partnerState;}
-function getPartnershipState(){return partnerState?JSON.parse(JSON.stringify(partnerState)):null;}
-function setPartnershipState(s){
-  partnerEditing=null;
-  if(s&&Array.isArray(s.sections)){partnerState={details:{...PARTNER_DETAIL_DEFS,...(s.details||{})},sections:s.sections};partnerFresh=false;}
-  else partnerState=null;
-  if(activeDealTab==='partnership')renderPartnership();
-}
-function resetPartnershipState(){partnerState=null;partnerEditing=null;partnerFresh=false;}
+function partnerEnsure(){if(!partnerState)partnerState=partnerFreshState();return partnerState;}
+// Reload from the shared copy (after it is fetched), unless a point is open.
+function partnerReload(){if(partnerEditing)return;partnerState=null;if(activeDealTab==='partnership')renderPartnership();}
 
-// Partner fields fall back to the deal's Edit form so a deal fills them in automatically.
-function partnerVal(k){
-  const d=partnerEnsure().details;
-  if(d[k])return d[k];
-  const fb={leader_name:'f-name',leader_company:'f-company',leader_address:'f-address',leader_contact:'f-phone'}[k];
-  return fb&&$(fb)?$(fb).value:'';
-}
+function partnerVal(k){return partnerEnsure().details[k]||'';}
 
 const pEsc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function pInline(s){
@@ -392,7 +384,7 @@ function renderPartnership(){
 }
 
 function partnerField(k,label,type='text'){
-  return `<label class="pship-lbl">${label}<input class="pship-in" type="${type}" data-pk="${k}" value="${pEsc(partnerEnsure().details[k]||'')}" placeholder="${pEsc(k.startsWith('leader_')?partnerVal(k):'')}"></label>`;
+  return `<label class="pship-lbl">${label}<input class="pship-in" type="${type}" data-pk="${k}" value="${pEsc(partnerEnsure().details[k]||'')}" placeholder=""></label>`;
 }
 function partnerSignatorySelect(){
   const cur=partnerEnsure().details.signatory;
@@ -411,7 +403,7 @@ function partnerEditorHTML(sec,i,sections){
   let extra='';
   if(sec.special==='parties'){
     extra=`<div class="pship-sub">Ubuntu</div>${partnerSignatorySelect()}${partnerField('ub_address','Address')}${partnerField('ub_phone','Official WhatsApp / phone')}${partnerField('ub_email','Official email')}
-      <div class="pship-sub">Retreat Leader <span style="font-weight:400;text-transform:none;letter-spacing:0;">(empty fields use the deal's Edit form)</span></div>
+      <div class="pship-sub">Retreat Leader</div>
       ${partnerField('leader_name','Full name')}${partnerField('leader_company','Company / brand')}${partnerField('leader_address','Address')}${partnerField('leader_contact','Email / contact')}
       <div class="pship-sub">Leader's bank account (for commission)</div>
       ${partnerField('leader_bank_holder','Account holder')}${partnerField('leader_bank_name','Bank')}${partnerField('leader_bank_account','Account number / IBAN')}${partnerField('leader_bank_swift','BIC / SWIFT')}
@@ -429,7 +421,7 @@ function partnerEdit(id){
 }
 function partnerCancel(){partnerEditing=null;renderPartnership();}
 // Any saved change also becomes the template wording for new contracts.
-function partnerTouched(){partnerFresh=false;if(typeof markDraftActive==='function')markDraftActive();appTemplateSave('partnership',JSON.parse(JSON.stringify(partnerEnsure().sections)));}
+function partnerTouched(){appTemplateSave('partnership',JSON.parse(JSON.stringify(partnerEnsure())));}
 function partnerSave(id){
   const st=partnerEnsure();
   const sec=st.sections.find(s=>s.id===id);if(!sec)return;
