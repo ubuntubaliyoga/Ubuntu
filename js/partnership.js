@@ -379,7 +379,14 @@ function renderPartnership(){
     const btn=`<button class="pship-edit-btn" onclick="partnerEdit('${sec.id}')">✎ Edit</button>`;
     return `<div class="pship-point${open?' editing':''}" id="pship-${sec.id}">${open?'':btn}${open?partnerEditorHTML(sec,i,st.sections):partnerSectionHTML(sec,st.sections,false)}</div>`;
   }).join('');
-  out.innerHTML=`<div class="contract-doc">${partnerHeaderHTML()}${body}
+  // Header with an editable date bar (the date is a detail, not a section).
+  const [hd,dateBar]=partnerHeaderHTML().split('<div class="c-datebar">');
+  const dateOpen=partnerEditing==='__date';
+  const datePoint=`<div class="pship-point${dateOpen?' editing':''}" id="pship-__date">${dateOpen
+    ?`<div class="c-sec-hd">Agreement date</div>${partnerField('agreement_date','Date shown at the top and in the signatures','date')}
+      <div class="pship-actions"><button class="pill-btn dark" onclick="partnerSaveDate()">Save</button><button class="pill-btn" onclick="partnerCancel()">Cancel</button></div>`
+    :`<button class="pship-edit-btn" onclick="partnerEdit('__date')">✎ Edit</button><div class="c-datebar">${dateBar}`}</div>`;
+  out.innerHTML=`<div class="contract-doc">${hd}${datePoint}${body}
     <div style="text-align:center;margin-top:18px;"><button class="pill-btn" onclick="partnerAddPoint()">+ Add point</button></div></div>`;
 }
 
@@ -429,6 +436,11 @@ function partnerSave(id){
   if(t)sec.title=t.value.trim()||sec.title;
   if(b)sec.body=b.value;
   document.querySelectorAll('#pship-'+id+' [data-pk]').forEach(el=>{st.details[el.dataset.pk]=el.value.trim();});
+  partnerEditing=null;partnerTouched();renderPartnership();
+}
+function partnerSaveDate(){
+  const el=document.querySelector('#pship-__date [data-pk=agreement_date]');
+  if(el)partnerEnsure().details.agreement_date=el.value.trim();
   partnerEditing=null;partnerTouched();renderPartnership();
 }
 function partnerDelete(id){
