@@ -1,12 +1,12 @@
 // js/offer-edit.js — "Editable offer" mode for the Offer tab.
-// The Original offer is rendered live from the Edit form (buildOfferHTML).
-// The Editable offer splits that same offer into points; each point has an
-// ✎ Edit button that makes it editable in place. Edited points are stored per
-// deal (formState 'offer-edits') and override the generated point; points
-// that were never edited keep following the form.
+// The Original offer is rendered live from the Edit form (buildOfferHTML) and
+// belongs to each deal. The Editable offer is ONE standalone document for
+// offline use: it does not belong to any deal and is not saved in drafts.
+// Each point has an ✎ Edit button; every Save stores the whole document as
+// the shared template (Notion via /api/notion saveTemplate, key 'offer').
 
 let offerMode='original';  // 'original' | 'editable'
-let offerEdits={};         // key -> edited HTML
+let offerDoc=null;         // {order:[{key,label}], blocks:{key:html}} — null until first built
 let offerEditing=null;     // key of the point open for editing
 // Encode a point key for use inside onclick='...' — encodeURIComponent leaves ' unescaped,
 // which broke the Edit button on "What's Included".
@@ -47,83 +47,7 @@ function offerSanitize(html){
   return out.innerHTML;
 }
 
-function offerFillName(html){
-  const n=($('f-name')?.value||'').trim();
-  return n?html.replace(/\[Name\]/g,n.replace(/&/g,'&amp;').replace(/</g,'&lt;')):html;
-}
-function buildEditableOfferHTML(){
-  const {rootClass,blocks}=offerBlocks();
-  return `<div class="${rootClass}">${blocks.map(b=>b.key==='pricing'?offerPriceListHTML():offerFillName(offerEdits[b.key]??b.html)).join('')}</div>`;
-}
-// What Print / Save PDF uses: the version currently on screen.
-function offerHTMLForPrint(){return offerMode==='editable'?buildEditableOfferHTML():buildOfferHTML();}
-
-function setOfferMode(m){
-  offerMode=m==='editable'?'editable':'original';
-  offerEditing=null;
-  document.querySelectorAll('.offer-mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===offerMode));
-  document.querySelectorAll('.offer-editable-only').forEach(e=>e.style.display=offerMode==='editable'?'':'none');
-  renderOffer();
-}
-
-function renderEditableOffer(){
-  const out=$('offer-output');if(!out)return;
-  const {rootClass,blocks}=offerBlocks();
-  out.innerHTML=`<div class="${rootClass}">${blocks.map(b=>{
-    if(b.key==='pricing')return offerPriceListPoint();
-    const edited=b.key in offerEdits;
-    const html=edited?(offerEditing===b.key?offerEdits[b.key]:offerFillName(offerEdits[b.key])):b.html;
-    const kEsc=offerKeyEnc(b.key);
-    if(offerEditing===b.key){
-      return `<div class="pship-point editing offer-point" data-key="${kEsc}">
-        <div class="offer-edit-bar">
-          <span class="offer-edit-label">Editing: ${b.label.replace(/</g,'&lt;')}</span>
-          <button class="offer-fmt-btn" onmousedown="event.preventDefault();document.execCommand('bold')"><b>B</b></button>
-          <button class="offer-fmt-btn" onmousedown="event.preventDefault();document.execCommand('italic')"><i>I</i></button>
-        </div>
-        <div class="offer-editable" id="offer-editable" contenteditable="true">${html}</div>
-        <div class="pship-hint">Click into the text and type. Enter = new line. Changes here don't change the Edit form or the original offer.</div>
-        <div class="pship-actions">
-          <button class="pill-btn dark" onclick="offerSavePoint('${kEsc}')">Save</button>
-          <button class="pill-btn" onclick="offerCancelPoint()">Cancel</button>
-          ${edited?`<button class="pill-btn" style="margin-left:auto;" onclick="offerResetPoint('${kEsc}')">Reset to original</button>`:''}
-        </div>
-      </div>`;
-    }
-    return `<div class="pship-point offer-point" data-key="${kEsc}">
-      <button class="pship-edit-btn" onclick="offerEditPoint('${kEsc}')">✎ Edit</button>
-      ${edited?'<span class="offer-edited-tag">edited</span>':''}${html}</div>`;
-  }).join('')}</div>`;
-  const ed=$('offer-editable');if(ed)ed.focus();
-}
-
-function offerEditPoint(k){
-  offerEditing=decodeURIComponent(k);offerPLDraft=null;renderEditableOffer();
-  const el=document.querySelector(`.offer-point[data-key="${k}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
-}
-function offerCancelPoint(){offerEditing=null;renderEditableOffer();}
-function offerSavePoint(k){
-  const key=decodeURIComponent(k),ed=$('offer-editable');
-  if(ed)offerEdits[key]=offerSanitize(ed.innerHTML);
-  offerEditing=null;offerChanged();renderEditableOffer();
-}
-function offerResetPoint(k){
-  delete offerEdits[decodeURIComponent(k)];
-  offerEditing=null;offerChanged();renderEditableOffer();
-}
-// Every saved change: mark the deal dirty and make this offer the template.
-let offerFromTemplate=false; // true while the deal shows the untouched template
-function offerChanged(){
-  offerFromTemplate=false;
-  if(typeof markDraftActive==='function')markDraftActive();
-  appTemplateSave('offer',getOfferEditsState()||{});
-}
-
-
-// ── Editable offer template ───────────────────────────────────────────────
-// Built-in template = the Editable offer Ubuntu set up on 17 Dec 2026.
-// Every deal without its own edits starts from this. "Save as template"
-// stores a newer version on this device (localStorage), overriding it.
+// Built-in starting point (the Editable offer set up on 17 Dec 2026).
 const OFFER_EDIT_TEMPLATE_DEFAULT={
   intro:`<div class="c-sec">
     <p>Hi [Name],</p><p>Warm greetings from Ubuntu Bali!</p><p>We’d love to welcome you and your community to our sanctuary in Canggu. Below, you’ll find our retreat leader rate sheet options. Take a look through, and let us know your preferred dates or group size so we can put together the best setup for your retreat.</p>
@@ -150,26 +74,99 @@ function offerTemplate(){
   const t=appTemplateCached('offer');
   return JSON.parse(JSON.stringify(t&&typeof t==='object'&&Object.keys(t).length?t:OFFER_EDIT_TEMPLATE_DEFAULT));
 }
-function offerApplyTemplate(){
+// Build the standalone document from the saved template. A full template has
+// __order; an older/partial one only holds a few points, so the rest is taken
+// once from the generated offer (client-specific "Prepared for" is left out).
+function offerLoadDoc(){
   const t=offerTemplate();
-  offerPriceList=t.__pricelist||null;delete t.__pricelist;delete t.pricing;
-  offerEdits=t;offerPLDraft=null;offerEditing=null;offerFromTemplate=true;
+  offerPriceList=t.__pricelist||null;
+  if(Array.isArray(t.__order)&&t.__order.length){
+    offerDoc={order:t.__order,blocks:t.__blocks||{}};
+  }else{
+    const blocks={},order=[];
+    let gen=[];try{gen=offerBlocks().blocks;}catch(e){}
+    gen.filter(b=>b.key!=='parties').forEach(b=>{order.push({key:b.key,label:b.label});blocks[b.key]=t[b.key]??b.html;});
+    if(!order.length)['intro','pricing','notes','sec:Also of Interest'].forEach(k=>{order.push({key:k,label:k.replace(/^sec:/,'')});if(t[k])blocks[k]=t[k];});
+    offerDoc={order,blocks};
+  }
+  offerPLDraft=null;offerEditing=null;
+}
+function offerDocEnsure(){if(!offerDoc)offerLoadDoc();return offerDoc;}
+function offerTemplateState(){
+  const d=offerDocEnsure();
+  return {__order:d.order,__blocks:d.blocks,__pricelist:offerPL()};
+}
+// Every Save in the Editable offer updates the shared template.
+function offerChanged(){appTemplateSave('offer',JSON.parse(JSON.stringify(offerTemplateState())));}
+
+function offerSanitize(html){
+  const tpl=document.createElement('template');tpl.innerHTML=html; // inert parse
+  const t=tpl.content;
+  t.querySelectorAll('script,iframe,object,embed,link,meta,style,form').forEach(n=>n.remove());
+  t.querySelectorAll('*').forEach(n=>[...n.attributes].forEach(a=>{
+    if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))n.removeAttribute(a.name);
+    if(a.name==='contenteditable')n.removeAttribute(a.name);
+  }));
+  const out=document.createElement('div');out.appendChild(t);
+  return out.innerHTML;
 }
 
-// Draft persistence hooks (called from getFormState / setFormState / newDraft).
-function getOfferEditsState(){
-  const o={...offerEdits};if(offerPriceList)o.__pricelist=JSON.parse(JSON.stringify(offerPriceList));
-  return Object.keys(o).length?o:null;
+function buildEditableOfferHTML(){
+  const d=offerDocEnsure();
+  return `<div class="contract-doc">${d.order.map(o=>o.key==='pricing'?offerPriceListHTML():(d.blocks[o.key]||'')).join('')}</div>`;
 }
-function setOfferEditsState(s){
-  if(!s||typeof s!=='object'||!Object.keys(s).length){offerApplyTemplate();return;} // deals without edits start from the template
-  offerEdits={...s};offerFromTemplate=false;
-  offerPriceList=offerEdits.__pricelist||null;delete offerEdits.__pricelist;delete offerEdits.pricing;
-  offerEditing=null;offerPLDraft=null;
+// What Print / Save PDF uses: the version currently on screen.
+function offerHTMLForPrint(){return offerMode==='editable'?buildEditableOfferHTML():buildOfferHTML();}
+
+function setOfferMode(m){
+  offerMode=m==='editable'?'editable':'original';
+  offerEditing=null;
+  document.querySelectorAll('.offer-mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===offerMode));
+  renderOffer();
 }
-function resetOfferEditsState(){offerApplyTemplate();offerMode='original';
-  document.querySelectorAll('.offer-mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode==='original'));
-  document.querySelectorAll('.offer-editable-only').forEach(e=>e.style.display='none');}
+
+function renderEditableOffer(){
+  const out=$('offer-output');if(!out)return;
+  const d=offerDocEnsure();
+  out.innerHTML=`<div class="contract-doc">${d.order.map(o=>{
+    if(o.key==='pricing')return offerPriceListPoint();
+    const html=d.blocks[o.key]||'<div class="c-sec"><p style="color:#B5AAA0;">(empty)</p></div>';
+    const kEsc=offerKeyEnc(o.key);
+    if(offerEditing===o.key){
+      return `<div class="pship-point editing offer-point" data-key="${kEsc}">
+        <div class="offer-edit-bar">
+          <span class="offer-edit-label">Editing: ${String(o.label).replace(/</g,'&lt;')}</span>
+          <button class="offer-fmt-btn" onmousedown="event.preventDefault();document.execCommand('bold')"><b>B</b></button>
+          <button class="offer-fmt-btn" onmousedown="event.preventDefault();document.execCommand('italic')"><i>I</i></button>
+        </div>
+        <div class="offer-editable" id="offer-editable" contenteditable="true">${html}</div>
+        <div class="pship-hint">Click into the text and type. Enter = new line. Save updates this Editable offer for everyone; deals and the Original offer are not affected.</div>
+        <div class="pship-actions">
+          <button class="pill-btn dark" onclick="offerSavePoint('${kEsc}')">Save</button>
+          <button class="pill-btn" onclick="offerCancelPoint()">Cancel</button>
+        </div>
+      </div>`;
+    }
+    return `<div class="pship-point offer-point" data-key="${kEsc}">
+      <button class="pship-edit-btn" onclick="offerEditPoint('${kEsc}')">✎ Edit</button>${html}</div>`;
+  }).join('')}</div>`;
+  const ed=$('offer-editable');if(ed)ed.focus();
+}
+
+function offerEditPoint(k){
+  offerEditing=decodeURIComponent(k);offerPLDraft=null;renderEditableOffer();
+  const el=document.querySelector(`.offer-point[data-key="${k}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function offerCancelPoint(){offerEditing=null;renderEditableOffer();}
+function offerSavePoint(k){
+  const key=decodeURIComponent(k),ed=$('offer-editable');
+  if(ed)offerDocEnsure().blocks[key]=offerSanitize(ed.innerHTML);
+  offerEditing=null;offerChanged();renderEditableOffer();
+}
+
+// Called from newDraft(): a new deal opens on the Original offer.
+function resetOfferEditsState(){offerMode='original';offerEditing=null;
+  document.querySelectorAll('.offer-mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode==='original'));}
 
 // ── Package & Pricing in the Editable offer: a manual IDR price list ──────
 // No calculations: Item | Low Season | High Season, typed in by hand,
@@ -226,7 +223,7 @@ function offerPriceListPoint(){
   if(offerEditing==='pricing')return `<div class="pship-point editing offer-point" data-key="${k}">${offerPriceListEditor()}</div>`;
   return `<div class="pship-point offer-point" data-key="${k}">
       <button class="pship-edit-btn" onclick="offerEditPoint('${k}')">✎ Edit</button>
-      ${offerPriceList?'<span class="offer-edited-tag">edited</span>':''}${offerPriceListHTML()}</div>`;
+      ${offerPriceListHTML()}</div>`;
 }
 function offerPriceListEditor(){
   if(!offerPLDraft)offerPLDraft=JSON.parse(JSON.stringify(offerPL()));
@@ -271,11 +268,9 @@ function offerPLSave(){
 }
 function offerPLCancel(){offerPLDraft=null;offerEditing=null;renderEditableOffer();}
 
-// Start the first session from the template too.
-offerApplyTemplate(); // offerTemplate() guards localStorage access
-// Fetch the shared templates; refresh anything still showing an untouched template.
+// Fetch the shared Editable offer; reload it unless a point is being edited.
 appTemplateLoad('offer').then(ok=>{
-  if(ok&&offerFromTemplate&&!offerEditing){offerApplyTemplate();if(offerMode==='editable'&&typeof activeDealTab!=='undefined'&&activeDealTab==='offer')renderEditableOffer();}
+  if(ok&&!offerEditing){offerDoc=null;if(offerMode==='editable'&&typeof activeDealTab!=='undefined'&&activeDealTab==='offer')renderEditableOffer();}
 });
 appTemplateLoad('partnership').then(ok=>{
   if(ok&&partnerState&&partnerFresh&&!partnerEditing){partnerState.sections=partnerDefaultSections();if(activeDealTab==='partnership')renderPartnership();}
