@@ -105,15 +105,18 @@ function offerCancelPoint(){offerEditing=null;renderEditableOffer();}
 function offerSavePoint(k){
   const key=decodeURIComponent(k),ed=$('offer-editable');
   if(ed)offerEdits[key]=offerSanitize(ed.innerHTML);
-  offerEditing=null;if(typeof markDraftActive==='function')markDraftActive();renderEditableOffer();
+  offerEditing=null;offerChanged();renderEditableOffer();
 }
 function offerResetPoint(k){
   delete offerEdits[decodeURIComponent(k)];
-  offerEditing=null;if(typeof markDraftActive==='function')markDraftActive();renderEditableOffer();
+  offerEditing=null;offerChanged();renderEditableOffer();
 }
-function offerResetAll(){
-  if(!confirm('Undo all changes to this offer and start again from the template?'))return;
-  offerApplyTemplate();if(typeof markDraftActive==='function')markDraftActive();renderEditableOffer();
+// Every saved change: mark the deal dirty and make this offer the template.
+let offerFromTemplate=false; // true while the deal shows the untouched template
+function offerChanged(){
+  offerFromTemplate=false;
+  if(typeof markDraftActive==='function')markDraftActive();
+  appTemplateSave('offer',getOfferEditsState()||{});
 }
 
 
@@ -144,19 +147,13 @@ const OFFER_EDIT_TEMPLATE_DEFAULT={
   },
 };
 function offerTemplate(){
-  let t=null;try{t=JSON.parse(localStorage.getItem('masterOfferEditTemplate')||'null');}catch(e){}
-  return JSON.parse(JSON.stringify(t&&typeof t==='object'?t:OFFER_EDIT_TEMPLATE_DEFAULT));
+  const t=appTemplateCached('offer');
+  return JSON.parse(JSON.stringify(t&&typeof t==='object'&&Object.keys(t).length?t:OFFER_EDIT_TEMPLATE_DEFAULT));
 }
 function offerApplyTemplate(){
   const t=offerTemplate();
   offerPriceList=t.__pricelist||null;delete t.__pricelist;delete t.pricing;
-  offerEdits=t;offerPLDraft=null;offerEditing=null;
-}
-function offerSaveAsTemplate(){
-  if(!confirm('Use this Editable offer as the template for all new offers on this device?'))return;
-  const st=getOfferEditsState()||{};
-  localStorage.setItem('masterOfferEditTemplate',JSON.stringify(st));
-  alert('Saved as the Editable offer template.');
+  offerEdits=t;offerPLDraft=null;offerEditing=null;offerFromTemplate=true;
 }
 
 // Draft persistence hooks (called from getFormState / setFormState / newDraft).
@@ -166,7 +163,7 @@ function getOfferEditsState(){
 }
 function setOfferEditsState(s){
   if(!s||typeof s!=='object'||!Object.keys(s).length){offerApplyTemplate();return;} // deals without edits start from the template
-  offerEdits={...s};
+  offerEdits={...s};offerFromTemplate=false;
   offerPriceList=offerEdits.__pricelist||null;delete offerEdits.__pricelist;delete offerEdits.pricing;
   offerEditing=null;offerPLDraft=null;
 }
@@ -250,7 +247,6 @@ function offerPriceListEditor(){
     <div class="pship-actions">
       <button class="pill-btn dark" onclick="offerPLSave()">Save</button>
       <button class="pill-btn" onclick="offerPLCancel()">Cancel</button>
-      ${offerPriceList?`<button class="pill-btn" style="margin-left:auto;" onclick="offerPLReset()">Reset to default</button>`:''}
     </div>`;
 }
 function offerPLRead(){
@@ -271,10 +267,16 @@ function offerPLSave(){
   offerPLRead();const d=offerPLDraft;
   d.rows=d.rows.filter(r=>r.item.trim()||r.low.trim()||r.high.trim());
   offerPriceList=d;offerPLDraft=null;offerEditing=null;
-  if(typeof markDraftActive==='function')markDraftActive();renderEditableOffer();
+  offerChanged();renderEditableOffer();
 }
 function offerPLCancel(){offerPLDraft=null;offerEditing=null;renderEditableOffer();}
-function offerPLReset(){offerPriceList=null;offerPLDraft=null;offerEditing=null;if(typeof markDraftActive==='function')markDraftActive();renderEditableOffer();}
 
 // Start the first session from the template too.
 offerApplyTemplate(); // offerTemplate() guards localStorage access
+// Fetch the shared templates; refresh anything still showing an untouched template.
+appTemplateLoad('offer').then(ok=>{
+  if(ok&&offerFromTemplate&&!offerEditing){offerApplyTemplate();if(offerMode==='editable'&&typeof activeDealTab!=='undefined'&&activeDealTab==='offer')renderEditableOffer();}
+});
+appTemplateLoad('partnership').then(ok=>{
+  if(ok&&partnerState&&partnerFresh&&!partnerEditing){partnerState.sections=partnerDefaultSections();if(activeDealTab==='partnership')renderPartnership();}
+});

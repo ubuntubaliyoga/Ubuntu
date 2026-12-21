@@ -44,6 +44,22 @@ function buildProperties(body) {
   };
 }
 
+// App templates (Editable offer, Leader Partnership wording) are stored as
+// rows in the same database, marked in the title so the drafts list skips them.
+const TEMPLATE_MARK = '[app-template]';
+const TEMPLATE_KEYS = { offer: 'Editable Offer', partnership: 'Leader Partnership Contract' };
+const templateTitle = key => `${TEMPLATE_MARK} ${TEMPLATE_KEYS[key]} (used by Ubuntu Flow — do not delete)`;
+
+async function findTemplatePage(key) {
+  const resp = await fetch(`https://api.notion.com/v1/databases/${DB_ID}/query`, {
+    method: 'POST', headers,
+    body: JSON.stringify({ filter: { property: 'Organizer', title: { equals: templateTitle(key) } }, page_size: 1 }),
+  });
+  if (!resp.ok) return { error: await notionError(resp), status: resp.status };
+  const data = await resp.json();
+  return { page: data.results[0] || null };
+}
+
 async function notionError(resp) {
   try {
     const body = await resp.json();
@@ -70,6 +86,7 @@ export default async function handler(req, res) {
         headers,
         body: JSON.stringify({
           sorts: [{ timestamp: 'last_edited_time', direction: 'descending' }],
+          filter: { property: 'Organizer', title: { does_not_contain: TEMPLATE_MARK } },
           page_size: 20,
         }),
       });
@@ -148,6 +165,38 @@ export default async function handler(req, res) {
       }
       console.log('[notion] updated:', pageId);
       return res.status(200).json({ success: true, pageId });
+    }
+
+    // ── TEMPLATES ─────────────────────────────────────────────────────────────
+    if (action === 'getTemplate' || action === 'saveTemplate') {
+      const { key } = req.body;
+      if (!TEMPLATE_KEYS[key]) return res.status(400).json({ error: 'Unknown template key' });
+      const found = await findTemplatePage(key);
+      if (found.error) return res.status(found.status).json(found.error);
+
+      if (action === 'getTemplate') {
+        const raw = found.page ? fromRichText(found.page.properties['Form State']) : null;
+        let template = null;
+        try { template = raw ? JSON.parse(raw) : null; } catch { template = null; }
+        return res.status(200).json({ template });
+      }
+
+      const json = JSON.stringify(req.body.template ?? null);
+      if (json.length > 190000) return res.status(413).json({ error: 'Template too large' });
+      const properties = {
+        'Organizer':  { title: [{ text: { content: templateTitle(key) } }] },
+        'Form State': { rich_text: toRichTextBlocks(json) },
+      };
+      const resp = found.page
+        ? await fetch(`https://api.notion.com/v1/pages/${found.page.id}`, { method: 'PATCH', headers, body: JSON.stringify({ properties }) })
+        : await fetch('https://api.notion.com/v1/pages', { method: 'POST', headers, body: JSON.stringify({ parent: { database_id: DB_ID }, properties }) });
+      if (!resp.ok) {
+        const err = await notionError(resp);
+        console.error('[notion] saveTemplate failed:', key, err.notion_status, err.error);
+        return res.status(resp.status).json(err);
+      }
+      console.log('[notion] template saved:', key, json.length, 'chars');
+      return res.status(200).json({ success: true });
     }
 
     // ── DELETE (trash) ─────────────────────────────────────────────────────────

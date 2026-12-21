@@ -229,24 +229,54 @@ Any refund is paid to the party who made the payment: participants for accommoda
 
 let partnerState=null;   // {details:{...}, sections:[...]}
 let partnerEditing=null; // id of the point currently open for editing
+let partnerFresh=false;  // true while the current deal shows the untouched template
+
+// ── Shared templates (Editable offer + Leader Partnership) ─────────────────
+// Every Save of an edit makes the current version the template for new deals.
+// Stored in Notion via /api/notion (getTemplate/saveTemplate) so all devices
+// share it; localStorage keeps a copy for fast/offline start.
+const appTemplates={offer:undefined,partnership:undefined}; // undefined = not fetched yet
+const APP_TEMPLATE_LEGACY={offer:'masterOfferEditTemplate',partnership:'masterPartnershipTemplate'};
+function appTemplateCached(key){
+  if(appTemplates[key]!==undefined&&appTemplates[key]!==null)return appTemplates[key];
+  for(const k of ['appTemplate_'+key,APP_TEMPLATE_LEGACY[key]]){
+    try{const v=JSON.parse(localStorage.getItem(k)||'null');if(v)return v;}catch(e){}
+  }
+  return null;
+}
+async function appTemplateLoad(key){
+  try{
+    const r=await fetch('/api/notion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'getTemplate',key})});
+    if(!r.ok)return false;
+    const d=await r.json();
+    appTemplates[key]=d.template??null;
+    if(d.template){try{localStorage.setItem('appTemplate_'+key,JSON.stringify(d.template));}catch(e){}}
+    return true;
+  }catch(e){return false;}
+}
+function appTemplateSave(key,data){
+  appTemplates[key]=data;
+  try{localStorage.setItem('appTemplate_'+key,JSON.stringify(data));}catch(e){}
+  fetch('/api/notion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'saveTemplate',key,template:data})}).catch(()=>{});
+}
 
 function partnerDefaultSections(){
-  const saved=JSON.parse(localStorage.getItem('masterPartnershipTemplate')||'null');
+  const saved=appTemplateCached('partnership');
   return JSON.parse(JSON.stringify(Array.isArray(saved)&&saved.length?saved:PARTNER_SECTION_DEFS));
 }
 function partnerFreshState(){
   const today=todayStr();
   return {details:{...PARTNER_DETAIL_DEFS,agreement_date:today,valid_until:addDays(today,7)},sections:partnerDefaultSections()};
 }
-function partnerEnsure(){if(!partnerState)partnerState=partnerFreshState();return partnerState;}
+function partnerEnsure(){if(!partnerState){partnerState=partnerFreshState();partnerFresh=true;}return partnerState;}
 function getPartnershipState(){return partnerState?JSON.parse(JSON.stringify(partnerState)):null;}
 function setPartnershipState(s){
   partnerEditing=null;
-  if(s&&Array.isArray(s.sections)){partnerState={details:{...PARTNER_DETAIL_DEFS,...(s.details||{})},sections:s.sections};}
+  if(s&&Array.isArray(s.sections)){partnerState={details:{...PARTNER_DETAIL_DEFS,...(s.details||{})},sections:s.sections};partnerFresh=false;}
   else partnerState=null;
   if(activeDealTab==='partnership')renderPartnership();
 }
-function resetPartnershipState(){partnerState=null;partnerEditing=null;}
+function resetPartnershipState(){partnerState=null;partnerEditing=null;partnerFresh=false;}
 
 // Partner fields fall back to the deal's Edit form so a deal fills them in automatically.
 function partnerVal(k){
@@ -398,7 +428,8 @@ function partnerEdit(id){
   const el=$('pship-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function partnerCancel(){partnerEditing=null;renderPartnership();}
-function partnerTouched(){if(typeof markDraftActive==='function')markDraftActive();}
+// Any saved change also becomes the template wording for new contracts.
+function partnerTouched(){partnerFresh=false;if(typeof markDraftActive==='function')markDraftActive();appTemplateSave('partnership',JSON.parse(JSON.stringify(partnerEnsure().sections)));}
 function partnerSave(id){
   const st=partnerEnsure();
   const sec=st.sections.find(s=>s.id===id);if(!sec)return;
@@ -421,17 +452,6 @@ function partnerAddPoint(){
   const sec={id,numbered:true,title:'New Point',body:''};
   if(sigIdx>=0)st.sections.splice(sigIdx,0,sec);else st.sections.push(sec);
   partnerEdit(id);
-}
-function partnerSaveAsDefault(){
-  if(!confirm('Use this wording as the default for all new Leader Partnership contracts on this device?'))return;
-  localStorage.setItem('masterPartnershipTemplate',JSON.stringify(partnerEnsure().sections));
-  alert('Saved as default wording.');
-}
-function partnerResetWording(){
-  if(!confirm('Reset all contract wording to the original text? Partner details are kept.'))return;
-  localStorage.removeItem('masterPartnershipTemplate');
-  partnerEnsure().sections=JSON.parse(JSON.stringify(PARTNER_SECTION_DEFS));
-  partnerEditing=null;partnerTouched();renderPartnership();
 }
 function printPartnership(){
   const w=window.open('','_blank');
